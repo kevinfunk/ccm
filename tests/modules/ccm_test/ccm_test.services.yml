@@ -1,0 +1,6 @@
+services:
+  'Drupal\canvas\Audit\ComponentAudit':
+    class: Drupal\ccm_test\MockComponentAudit
+
+  canvas.component_audit:
+    alias: 'Drupal\canvas\Audit\ComponentAudit'

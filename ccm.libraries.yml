@@ -1,0 +1,8 @@
+usage_checker:
+  version: 1.x
+  js:
+    js/component-usage.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

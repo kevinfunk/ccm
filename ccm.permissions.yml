@@ -1,0 +1,3 @@
+administer ccm:
+  title: 'Administer Canvas Component Manager'
+  description: 'Allow access to manage Canvas code component synchronization, revisions, and settings.'

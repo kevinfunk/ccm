@@ -1,0 +1,7 @@
+name: 'Canvas Component Manager Test Helper'
+type: module
+description: 'Mocks the ComponentAudit service to simulate usage during tests.'
+package: Testing
+core_version_requirement: ^11.3
+dependencies:
+  - canvas:canvas

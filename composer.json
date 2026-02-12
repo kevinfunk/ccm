@@ -1,0 +1,20 @@
+{
+  "name": "drupal/ccm",
+  "type": "drupal-module",
+  "description": "Provides a UI to sync (export/import) Canvas components.",
+  "keywords": ["Drupal", "Canvas", "Component", "Sync", "DevOps"],
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://www.drupal.org/project/ccm",
+  "minimum-stability": "dev",
+  "support": {
+    "issues": "https://www.drupal.org/project/ccm/issues",
+    "source": "https://git.drupalcode.org/project/ccm"
+  },
+  "require": {
+    "drupal/core": "^11.3",
+    "drupal/canvas": "^1.0"
+  },
+  "require-dev": {
+    "drush/drush": "^13"
+  }
+}

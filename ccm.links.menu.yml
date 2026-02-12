@@ -1,0 +1,5 @@
+ccm.form:
+  title: 'Canvas Component Manager'
+  parent: system.admin_config_development
+  description: 'Manage, Audit, Export, and Import Canvas code components.'
+  route_name: ccm.form

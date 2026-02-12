@@ -1,0 +1,9 @@
+name: 'Auto Test'
+machineName: auto_test
+props:
+  properties:
+    exampleProp:
+      title: example_prop
+      type: string
+slots: {  }
+required: {  }

@@ -1,0 +1,17 @@
+ccm.overview_tab:
+  route_name: ccm.form
+  title: 'Overview'
+  base_route: ccm.form
+  weight: 0
+
+ccm.import_tab:
+  route_name: ccm.import_form
+  title: 'Import'
+  base_route: ccm.form
+  weight: 10
+
+ccm.settings_tab:
+  route_name: ccm.settings
+  title: 'Settings'
+  base_route: ccm.form
+  weight: 20

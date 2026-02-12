@@ -1,0 +1,9 @@
+name: 'Canvas Component Manager'
+type: module
+description: 'Manages the synchronization, revision history, and usage of Canvas code components.'
+package: 'Development'
+core_version_requirement: ^11.3
+configure: ccm.form
+dependencies:
+  - drupal:system
+  - canvas:canvas

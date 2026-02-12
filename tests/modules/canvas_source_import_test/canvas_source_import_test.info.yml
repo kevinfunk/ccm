@@ -1,0 +1,7 @@
+name: 'Canvas Source Import Test'
+type: module
+description: 'Fixture module for testing auto-import of Canvas components.'
+package: Testing
+core_version_requirement: ^11.3
+dependencies:
+  - ccm

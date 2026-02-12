@@ -1,0 +1,114 @@
+ccm.form:
+  path: '/admin/config/development/ccm'
+  defaults:
+    _form: '\Drupal\ccm\Form\ComponentOverviewForm'
+    _title: 'Canvas Component Manager'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.settings:
+  path: '/admin/config/development/ccm/settings'
+  defaults:
+    _form: '\Drupal\ccm\Form\SettingsForm'
+    _title: 'Settings'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.import_form:
+  path: '/admin/config/development/ccm/import'
+  defaults:
+    _form: '\Drupal\ccm\Form\ComponentImportForm'
+    _title: 'Import Components'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.import_confirm:
+  path: '/admin/config/development/ccm/import/confirm'
+  defaults:
+    _form: '\Drupal\ccm\Form\ComponentImportConfirmForm'
+    _title: 'Review Import'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.import_remove_item:
+  path: '/admin/config/development/ccm/import/remove/{type}/{key}'
+  defaults:
+    _controller: '\Drupal\ccm\Form\ComponentImportConfirmForm::removeItem'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.check_usage:
+  path: '/admin/config/development/ccm/check-usage/{component_id}'
+  defaults:
+    _controller: '\Drupal\ccm\Controller\CcmController::checkUsage'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.check_usage_batch:
+  path: '/admin/config/development/ccm/check-usage-batch'
+  defaults:
+    _controller: '\Drupal\ccm\Controller\CcmController::checkUsageBatch'
+  requirements:
+    _permission: 'administer ccm'
+  methods: [POST]
+
+ccm.revisions:
+  path: '/admin/config/development/ccm/revisions/{component_id}'
+  defaults:
+    _form: '\Drupal\ccm\Form\ComponentRevisionForm'
+    _title: 'Component Revisions'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.revision_diff:
+  path: '/admin/config/development/ccm/revisions/{component_id}/diff/{version_id}'
+  defaults:
+    _controller: '\Drupal\ccm\Controller\CcmController::diffRevisions'
+    _title: 'Revision Diff'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.revision_delete:
+  path: '/admin/config/development/ccm/revisions/{component_id}/delete/{version_id}'
+  defaults:
+    _form: '\Drupal\ccm\Form\ComponentRevisionDeleteForm'
+    _title: 'Delete Revision'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.export_single:
+  path: '/admin/config/development/ccm/export/{component_id}'
+  defaults:
+    _controller: '\Drupal\ccm\Controller\CcmController::exportSingle'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.export_single_source:
+  path: '/admin/config/development/ccm/export/{component_id}/source'
+  defaults:
+    _controller: '\Drupal\ccm\Controller\CcmController::exportSingleSource'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.download_export:
+  path: '/admin/config/development/ccm/download/{filename}'
+  defaults:
+    _controller: '\Drupal\ccm\Controller\CcmController::downloadExport'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.delete_single:
+  path: '/admin/config/development/ccm/delete/{component_id}'
+  defaults:
+    _form: '\Drupal\ccm\Form\ComponentDeleteConfirmForm'
+    _title: 'Delete Component'
+  requirements:
+    _permission: 'administer ccm'
+
+ccm.delete_bulk:
+  path: '/admin/config/development/ccm/delete-bulk'
+  defaults:
+    _form: '\Drupal\ccm\Form\ComponentBulkDeleteConfirmForm'
+    _title: 'Delete Components'
+  requirements:
+    _permission: 'administer ccm'

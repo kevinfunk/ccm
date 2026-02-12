@@ -1,0 +1,10 @@
+services:
+  ccm.hooks:
+    class: Drupal\ccm\Hook\CcmHooks
+    arguments:
+      - '@request_stack'
+      - '@file_system'
+      - '@extension.list.module'
+      - '@config.manager'
+      - '@entity_type.manager'
+      - '@config.factory'

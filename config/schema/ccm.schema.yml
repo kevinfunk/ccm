@@ -1,0 +1,10 @@
+ccm.settings:
+  type: config_object
+  label: 'Code Component Manager Settings'
+  mapping:
+    export_format:
+      type: string
+      label: 'Preferred Export Format'
+    default_content_export_enabled:
+      type: boolean
+      label: 'Enable Default Content UI Integration'
