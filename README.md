@@ -1,8 +1,7 @@
-Markdown
 Canvas Component Manager
 =====================
 
-**Canvas Component Manager** is a Drupal module designed to streamline the management, deployment, and sharing of **Canvas** components. It provides a graphical interface (UI) to export, import, audit, and version-control component configurations.
+**Canvas Component Manager** is a Drupal module designed to streamline the management, deployment, and sharing of **Canvas** code components. It provides a graphical interface (UI) to export, import, audit, and version-control component configurations.
 
 Features
 --------
