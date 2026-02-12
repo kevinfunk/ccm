@@ -54,7 +54,6 @@ class ImportBatch {
       \Drupal::logger('ccm')->notice('Imported Canvas component source @name via Batch.', ['@name' => $machine_name]);
     }
     catch (\Exception $e) {
-      // Log the specific security or validation error.
       \Drupal::logger('ccm')->error('Failed to import CLI source @name: @message', [
         '@name' => $machine_name,
         '@message' => $e->getMessage(),
@@ -260,7 +259,7 @@ class ImportBatch {
   }
 
   /**
-   * Universal Helper: Cleans and Repairs Data.
+   * Cleans and Repairs Data.
    */
   protected static function cleanAndRepairData($config_name, array &$data, $is_component_def = FALSE) {
     self::sanitizeMediaBundles($data);
@@ -431,45 +430,10 @@ class ImportBatch {
    * Scaffolds field definitions from props.
    */
   protected static function scaffoldFieldDefinitions(array $props, array $required_fields, string $component_uuid, array $existing_definitions = []) {
-    $config_factory = \Drupal::configFactory();
-    $entity_type_manager = \Drupal::entityTypeManager();
     $definitions = [];
     $static_source_prefix = "\u{2139}\u{FE0E}";
     $separator = "\u{241F}";
-    $map_key_sep = "\u{219D}";
-    $source_sep = "\u{241C}\u{241C}";
-    $part_sep = "\u{241D}";
-    $bundle_sep = "|";
-    $media_bundles = [];
-    $media_fields = [];
-
-    if ($entity_type_manager->hasDefinition('media_type')) {
-      try {
-        $all_bundles = $entity_type_manager->getStorage('media_type')->loadMultiple();
-        foreach ($all_bundles as $bundle_id => $media_type) {
-          $source = $media_type->getSource();
-          $source_field = $source->getSourceFieldDefinition($media_type);
-
-          if ($source_field) {
-            $type = $source_field->getType();
-            if (strpos($type, 'image') !== FALSE || strpos($type, 'file') !== FALSE || strpos($type, 'asset') !== FALSE) {
-              $media_bundles[] = $bundle_id;
-              $media_fields[] = $source_field->getName();
-            }
-          }
-        }
-      }
-      catch (\Exception $e) {
-      }
-    }
-
-    if (empty($media_bundles)) {
-      $media_bundles = ['image'];
-      $media_fields = ['field_media_image'];
-    }
-
-    $bundle_str = implode($bundle_sep, $media_bundles);
-    $field_str = implode($bundle_sep, $media_fields);
+    $media_bundles = ['image'];
     $target_bundles_map = array_combine($media_bundles, $media_bundles);
 
     foreach ($props as $key => $prop) {
@@ -551,26 +515,11 @@ class ImportBatch {
       if ($is_complex) {
         $definitions[$key]['default_value'] = [];
         $definitions[$key]['field_storage_settings']['target_type'] = 'media';
+        $definitions[$key]['expression'] = $static_source_prefix . 'entity_reference' . $separator . 'entity';
+        $definitions[$key]['field_instance_settings']['handler'] = 'default:media';
+
         if ($is_image) {
-          $entity_selector = "entity:media:{$bundle_str}{$part_sep}image{$part_sep}{$field_str}";
-
-          $definitions[$key]['field_instance_settings']['handler'] = 'default:media';
           $definitions[$key]['field_instance_settings']['handler_settings']['target_bundles'] = $target_bundles_map;
-
-          $build_map = function ($mapKey, $token) use ($map_key_sep, $source_sep, $part_sep, $separator, $entity_selector) {
-            $end_sep = "";
-            return $mapKey . $map_key_sep . 'entity' . $source_sep . $entity_selector . $end_sep . $separator . $token;
-          };
-          $map_parts = [];
-          $map_parts[] = $build_map('src', 'src_with_alternate_widths');
-          $map_parts[] = $build_map('alt', 'alt');
-          $map_parts[] = $build_map('width', 'width');
-          $map_parts[] = $build_map('height', 'height');
-          $mapping_string = '{' . implode(',', $map_parts) . '}';
-          $definitions[$key]['expression'] = $static_source_prefix . 'entity_reference' . $separator . $mapping_string;
-        }
-        else {
-          $definitions[$key]['expression'] = $static_source_prefix . 'entity_reference' . $separator . 'entity';
         }
       }
       elseif ($field_type === 'list_string') {
