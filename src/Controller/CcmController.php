@@ -2,6 +2,7 @@
 
 namespace Drupal\ccm\Controller;
 
+use Drupal\ccm\Batch\ExportBatch;
 use Drupal\ccm\Traits\DiffNormalizerTrait;
 use Drupal\Component\Diff\Diff;
 use Drupal\Core\Config\Config;
@@ -305,22 +306,13 @@ class CcmController extends ControllerBase {
       return $this->redirect('ccm.form');
     }
 
-    $queue = [$component_id];
-    $processed = [];
+    $all_components = ExportBatch::expandComponentList([$component_id]);
 
-    while (!empty($queue)) {
-      $current_id = array_shift($queue);
-
-      if (isset($processed[$current_id])) {
-        continue;
-      }
-      $processed[$current_id] = TRUE;
-
+    foreach ($all_components as $current_id) {
       $config = $this->configFactory->get($current_id);
       if ($config->isNew()) {
         continue;
       }
-
       $data = $config->getRawData();
 
       if ($format === 'config') {
@@ -328,38 +320,6 @@ class CcmController extends ControllerBase {
       }
       elseif ($format === 'source' && str_starts_with($current_id, 'canvas.js_component.')) {
         $this->addSourceFilesToZip($zip, $config);
-      }
-
-      if (str_starts_with($current_id, 'canvas.component.')) {
-        $source = $data['source'] ?? NULL;
-        $s_local_id = $data['source_local_id'] ?? NULL;
-        if ($source && $s_local_id) {
-          $code_id = "canvas.{$source}_component.{$s_local_id}";
-          if (!isset($processed[$code_id])) {
-            $queue[] = $code_id;
-          }
-        }
-      }
-
-      if (str_starts_with($current_id, 'canvas.js_component.')) {
-        $dependencies = [];
-        if (isset($data['dependencies']['enforced']['config'])) {
-          $dependencies = array_merge($dependencies, $data['dependencies']['enforced']['config']);
-        }
-        if (isset($data['dependencies']['config'])) {
-          $dependencies = array_merge($dependencies, $data['dependencies']['config']);
-        }
-
-        foreach ($dependencies as $dep_id) {
-          if (str_starts_with($dep_id, 'canvas.js_component.') && !isset($processed[$dep_id])) {
-            $queue[] = $dep_id;
-            $machine_name = substr($dep_id, strlen('canvas.js_component.'));
-            $parent_id = "canvas.component.js.$machine_name";
-            if (!isset($processed[$parent_id])) {
-              $queue[] = $parent_id;
-            }
-          }
-        }
       }
     }
 

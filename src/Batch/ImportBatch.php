@@ -276,7 +276,22 @@ class ImportBatch {
 
     $data['uuid'] = (string) $data['uuid'];
 
-    if ($is_component_def && isset($data['versioned_properties']) && is_array($data['versioned_properties'])) {
+    if ($is_component_def) {
+      self::repairVersionedProperties($data);
+      self::repairActiveVersionKeys($data);
+      if (!isset($data['provider'])) {
+        $data['provider'] = 'canvas';
+      }
+    }
+
+    unset($data['_core']);
+  }
+
+  /**
+   * Helper to fix prop definition expressions.
+   */
+  protected static function repairVersionedProperties(array &$data) {
+    if (isset($data['versioned_properties']) && is_array($data['versioned_properties'])) {
       foreach ($data['versioned_properties'] as &$version_data) {
         if (isset($version_data['settings']['prop_field_definitions']) && is_array($version_data['settings']['prop_field_definitions'])) {
           foreach ($version_data['settings']['prop_field_definitions'] as &$field_def) {
@@ -289,47 +304,44 @@ class ImportBatch {
         }
       }
     }
+  }
 
-    if ($is_component_def) {
-      if (isset($data['active_version']) && isset($data['versioned_properties']['active'])) {
-        $av = (string) $data['active_version'];
-        if (!isset($data['versioned_properties'][$av])) {
-          $data['versioned_properties'][$av] = $data['versioned_properties']['active'];
-        }
-      }
-
-      $keys_map = [];
-      if (isset($data['versioned_properties']) && is_array($data['versioned_properties'])) {
-        $new_props = [];
-        foreach ($data['versioned_properties'] as $k => $v) {
-          if (is_int($k) || ctype_digit((string) $k)) {
-            $new_key = 'v' . $k;
-            if (strlen((string) $k) > 10) {
-              $new_key = 'v' . substr(md5((string) $k), 0, 8);
-            }
-            $new_props[$new_key] = $v;
-            $keys_map[$k] = $new_key;
-          }
-          else {
-            $new_props[$k] = $v;
-          }
-        }
-        $data['versioned_properties'] = $new_props;
-      }
-
-      if (isset($data['active_version'])) {
-        $av = $data['active_version'];
-        if (isset($keys_map[$av])) {
-          $data['active_version'] = $keys_map[$av];
-        }
+  /**
+   * Helper to fix integer keys in versioned properties.
+   */
+  protected static function repairActiveVersionKeys(array &$data) {
+    if (isset($data['active_version']) && isset($data['versioned_properties']['active'])) {
+      $av = (string) $data['active_version'];
+      if (!isset($data['versioned_properties'][$av])) {
+        $data['versioned_properties'][$av] = $data['versioned_properties']['active'];
       }
     }
 
-    if ($is_component_def && !isset($data['provider'])) {
-      $data['provider'] = 'canvas';
+    $keys_map = [];
+    if (isset($data['versioned_properties']) && is_array($data['versioned_properties'])) {
+      $new_props = [];
+      foreach ($data['versioned_properties'] as $k => $v) {
+        if (is_int($k) || ctype_digit((string) $k)) {
+          $new_key = 'v' . $k;
+          if (strlen((string) $k) > 10) {
+            $new_key = 'v' . substr(md5((string) $k), 0, 8);
+          }
+          $new_props[$new_key] = $v;
+          $keys_map[$k] = $new_key;
+        }
+        else {
+          $new_props[$k] = $v;
+        }
+      }
+      $data['versioned_properties'] = $new_props;
     }
 
-    unset($data['_core']);
+    if (isset($data['active_version'])) {
+      $av = $data['active_version'];
+      if (isset($keys_map[$av])) {
+        $data['active_version'] = $keys_map[$av];
+      }
+    }
   }
 
   /**

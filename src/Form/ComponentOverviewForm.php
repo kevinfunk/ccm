@@ -207,56 +207,7 @@ class ComponentOverviewForm extends FormBase {
     $folder = 'temporary://canvas_export_' . uniqid();
     $this->fileSystem->prepareDirectory($folder, FileSystemInterface::CREATE_DIRECTORY);
 
-    $queue = array_values($selected);
-    $processed = [];
-    $export_list = [];
-
-    while (!empty($queue)) {
-      $current_id = array_shift($queue);
-      if (isset($processed[$current_id])) {
-        continue;
-      }
-      $processed[$current_id] = TRUE;
-
-      $config = $this->configFactory->get($current_id);
-      if ($config->isNew()) {
-        continue;
-      }
-
-      $export_list[] = $current_id;
-      $data = $config->getRawData();
-
-      if (str_starts_with($current_id, 'canvas.component.')) {
-        $source = $data['source'] ?? NULL;
-        $local_id = $data['source_local_id'] ?? NULL;
-        if ($source && $local_id) {
-          $code_id = "canvas.{$source}_component.{$local_id}";
-          if (!isset($processed[$code_id])) {
-            $queue[] = $code_id;
-          }
-        }
-      }
-
-      if (str_starts_with($current_id, 'canvas.js_component.')) {
-        $dependencies = [];
-        if (isset($data['dependencies']['enforced']['config'])) {
-          $dependencies = array_merge($dependencies, $data['dependencies']['enforced']['config']);
-        }
-        if (isset($data['dependencies']['config'])) {
-          $dependencies = array_merge($dependencies, $data['dependencies']['config']);
-        }
-        foreach ($dependencies as $dep_id) {
-          if (str_starts_with($dep_id, 'canvas.js_component.') && !isset($processed[$dep_id])) {
-            $queue[] = $dep_id;
-            $machine_name = substr($dep_id, strlen('canvas.js_component.'));
-            $parent_id = "canvas.component.js.$machine_name";
-            if (!isset($processed[$parent_id])) {
-              $queue[] = $parent_id;
-            }
-          }
-        }
-      }
-    }
+    $export_list = ExportBatch::expandComponentList(array_values($selected));
 
     $chunks = array_chunk($export_list, 10);
     $operations = [];

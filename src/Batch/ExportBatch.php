@@ -14,6 +14,74 @@ use Drupal\Core\Url;
 class ExportBatch {
 
   /**
+   * Expands a list of component IDs to include all recursive dependencies.
+   *
+   * @param array $component_ids
+   *   A list of config names (e.g., ['canvas.component.js.my_comp']).
+   *
+   * @return array
+   *   The complete list of config names including all dependencies.
+   */
+  public static function expandComponentList(array $component_ids) {
+    $config_factory = \Drupal::configFactory();
+    $queue = array_values($component_ids);
+    $processed = [];
+    $results = [];
+
+    while (!empty($queue)) {
+      $current_id = array_shift($queue);
+
+      if (isset($processed[$current_id])) {
+        continue;
+      }
+      $processed[$current_id] = TRUE;
+      $results[] = $current_id;
+
+      $config = $config_factory->get($current_id);
+      if ($config->isNew()) {
+        continue;
+      }
+
+      $data = $config->getRawData();
+
+      if (str_starts_with($current_id, 'canvas.component.')) {
+        $source = $data['source'] ?? NULL;
+        $local_id = $data['source_local_id'] ?? NULL;
+        if ($source && $local_id) {
+          $code_id = "canvas.{$source}_component.{$local_id}";
+          if (!isset($processed[$code_id])) {
+            $queue[] = $code_id;
+          }
+        }
+      }
+
+      if (str_starts_with($current_id, 'canvas.js_component.')) {
+        $machine_name = $data['machineName'] ?? substr($current_id, strlen('canvas.js_component.'));
+        $parent_id = "canvas.component.js.$machine_name";
+        if (!isset($processed[$parent_id])) {
+          $queue[] = $parent_id;
+        }
+
+        $dependencies = [];
+        if (isset($data['dependencies']['enforced']['config'])) {
+          $dependencies = array_merge($dependencies, $data['dependencies']['enforced']['config']);
+        }
+        if (isset($data['dependencies']['config'])) {
+          $dependencies = array_merge($dependencies, $data['dependencies']['config']);
+        }
+
+        foreach ($dependencies as $dep_id) {
+          if (str_starts_with($dep_id, 'canvas.js_component.') && !isset($processed[$dep_id])) {
+            $queue[] = $dep_id;
+          }
+        }
+      }
+    }
+
+    return array_unique($results);
+  }
+
+  /**
    * Writes component files to a temporary directory.
    */
   public static function exportOperation(array $config_names, $directory, $format, &$context) {
@@ -24,6 +92,9 @@ class ExportBatch {
 
     foreach ($config_names as $name) {
       $config = $config_factory->get($name);
+      if ($config->isNew()) {
+        continue;
+      }
       $data = $config->getRawData();
 
       if ($format === 'config') {
@@ -126,7 +197,7 @@ class ExportBatch {
   }
 
   /**
-   * Helper to write source component files to the directory structure.
+   * Write source component files to the directory structure.
    */
   public static function writeSourceFilesToDirectory($directory, Config $config, FileSystemInterface $file_system) {
     $data = $config->getRawData();

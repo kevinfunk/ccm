@@ -111,7 +111,7 @@ class ComponentImportConfirmForm extends ConfirmFormBase {
    * {@inheritdoc}
    */
   public function getDescription() {
-    return $this->t('Please review the changes below. You can skip specific components if you do not wish to overwrite them.');
+    return $this->t('Review the differences below. The <strong>Import Package</strong> column shows the new values that will overwrite your <strong>Current Site</strong> configuration.');
   }
 
   /**
@@ -148,6 +148,7 @@ class ComponentImportConfirmForm extends ConfirmFormBase {
       '#type' => 'container',
       '#attached' => ['library' => ['system/diff']],
     ];
+
     if (!empty($staged['configs'])) {
       foreach ($staged['configs'] as $name => $data) {
         $this->addDiffToForm($form, 'configs', $name, $data);
@@ -281,7 +282,10 @@ class ComponentImportConfirmForm extends ConfirmFormBase {
       $diff = new Diff(explode("\n", Yaml::encode($active_norm)), explode("\n", Yaml::encode($new_norm)));
       $form['diff_preview'][$name]['diff'] = [
         '#type' => 'table',
-        '#header' => [$this->t('Active'), '', $this->t('Staged'), ''],
+        '#header' => [
+          ['data' => $this->t('Current Site (Active)'), 'colspan' => 2],
+          ['data' => $this->t('Import Package (Incoming)'), 'colspan' => 2],
+        ],
         '#rows' => $this->diffFormatter->format($diff),
         '#attributes' => ['class' => ['diff']],
       ];
@@ -337,7 +341,10 @@ class ComponentImportConfirmForm extends ConfirmFormBase {
       $diff = new Diff(explode("\n", Yaml::encode($active_norm)), explode("\n", Yaml::encode($new_norm)));
       $form['diff_preview']['cli_' . $machine_name]['diff'] = [
         '#type' => 'table',
-        '#header' => [$this->t('Active Code'), '', $this->t('Imported Source'), ''],
+        '#header' => [
+          ['data' => $this->t('Current Site (Active)'), 'colspan' => 2],
+          ['data' => $this->t('Import Package (Incoming)'), 'colspan' => 2],
+        ],
         '#rows' => $this->diffFormatter->format($diff),
         '#attributes' => ['class' => ['diff']],
       ];
