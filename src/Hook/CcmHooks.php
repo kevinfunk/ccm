@@ -120,10 +120,14 @@ class CcmHooks {
     $component_names = $this->configFactory->listAll('canvas.component.js.');
     $found_components = [];
 
-    foreach ($component_names as $config_name) {
-      $id = substr($config_name, strlen('canvas.component.'));
-      if (strpos($serialized, $id) !== FALSE) {
-        $found_components[] = $id;
+    if (!empty($component_names)) {
+      $ids = array_map(fn($name) => substr($name, strlen('canvas.component.')), $component_names);
+      // Sort by length descending to match longest possible IDs first.
+      usort($ids, fn($a, $b) => strlen($b) <=> strlen($a));
+      $quoted_ids = array_map(fn($id) => preg_quote($id, '/'), $ids);
+      $regex = '/' . implode('|', $quoted_ids) . '/';
+      if (preg_match_all($regex, $serialized, $matches)) {
+        $found_components = array_unique($matches[0]);
       }
     }
 
