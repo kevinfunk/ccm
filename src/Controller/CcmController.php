@@ -204,15 +204,28 @@ class CcmController extends ControllerBase {
     }
 
     $component_ids = $content['components'] ?? [];
+    $configs = $this->configFactory->loadMultiple($component_ids);
+
+    $entities_to_load = [];
+    foreach ($configs as $component_id => $config) {
+      $entity_type = $this->configManager->getEntityTypeIdByName($component_id);
+      if ($entity_type) {
+        $entities_to_load[$entity_type][] = $config->get('id');
+      }
+    }
+
+    $loaded_entities = [];
+    foreach ($entities_to_load as $entity_type => $ids) {
+      $loaded_entities[$entity_type] = $this->entityTypeManager->getStorage($entity_type)->loadMultiple($ids);
+    }
 
     $results = [];
-    foreach ($component_ids as $component_id) {
-      $config = $this->configFactory->get($component_id);
-      if ($config->isNew()) {
-        continue;
-      }
+    foreach ($configs as $component_id => $config) {
       $id = $config->get('id');
-      $usage_stats = $this->calculateUsage($component_id, $id);
+      $entity_type = $this->configManager->getEntityTypeIdByName($component_id);
+      $entity = ($entity_type && isset($loaded_entities[$entity_type][$id])) ? $loaded_entities[$entity_type][$id] : NULL;
+
+      $usage_stats = $this->calculateUsage($component_id, $id, $entity);
 
       $results[$component_id] = [
         'in_use' => $usage_stats['total'] > 0,
@@ -227,16 +240,25 @@ class CcmController extends ControllerBase {
   /**
    * Calculates usage statistics for a component.
    */
-  protected function calculateUsage($config_name, $id) {
+  protected function calculateUsage($config_name, $id, $entity = NULL) {
     $stats = ['total' => 0, 'details' => ''];
     if (!$this->componentAudit) {
       return $stats;
     }
-    $entity_type = $this->configManager->getEntityTypeIdByName($config_name);
 
-    if ($entity_type) {
+    if (!$entity) {
+      $entity_type = $this->configManager->getEntityTypeIdByName($config_name);
+      if ($entity_type) {
+        try {
+          $entity = $this->entityTypeManager->getStorage($entity_type)->load($id);
+        }
+        catch (\Throwable $e) {
+        }
+      }
+    }
+
+    if ($entity) {
       try {
-        $entity = $this->entityTypeManager->getStorage($entity_type)->load($id);
         if ($entity) {
           $content_count = 0;
           $config_count = 0;
