@@ -75,9 +75,9 @@ class ComponentOverviewForm extends FormBase {
 
     $options = [];
     $names = $this->configFactory->listAll('canvas.component.');
+    $configs = $this->configFactory->loadMultiple($names);
 
-    foreach ($names as $name) {
-      $config = $this->configFactory->get($name);
+    foreach ($configs as $name => $config) {
       if ($config->get('source') !== 'js') {
         continue;
       }

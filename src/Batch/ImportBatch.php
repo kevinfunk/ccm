@@ -177,13 +177,7 @@ class ImportBatch {
    * Saves Config directly, then triggers Entity hooks for Assets.
    */
   protected static function saveConfigWithAssetRegeneration($name, array $data) {
-    $config_factory = \Drupal::configFactory();
-    $config = $config_factory->getEditable($name);
     unset($data['_core']);
-    $config->setData($data)->save();
-
-    // Load the entity we just saved and call save() again.
-    // This fires the hooks needed to generate JS files (Astro Islands).
     $config_manager = \Drupal::service('config.manager');
     $entity_type_manager = \Drupal::entityTypeManager();
     $entity_type_id = $config_manager->getEntityTypeIdByName($name);
@@ -202,23 +196,33 @@ class ImportBatch {
       }
 
       if ($entity_id) {
-        // Reset cache to make sure we load the data we just wrote to DB.
-        $storage->resetCache([$entity_id]);
         $entity = $storage->load($entity_id);
+        if (!$entity) {
+          $entity = $storage->create($data);
+        }
+        else {
+          foreach ($data as $key => $value) {
+            $entity->set($key, $value);
+          }
+        }
 
-        if ($entity) {
-          try {
-            // Triggers the Canvas hooks to write JS files to disk.
-            $entity->save();
-          }
-          catch (\Exception $e) {
-            \Drupal::logger('ccm')->warning('Config saved, but asset generation encountered an issue: @msg', [
-              '@msg' => $e->getMessage(),
-            ]);
-          }
+        try {
+          // Saving via entity triggers both config save and asset generation.
+          $entity->save();
+          return;
+        }
+        catch (\Exception $e) {
+          \Drupal::logger('ccm')->warning('Entity save failed, falling back to config save: @msg', [
+            '@msg' => $e->getMessage(),
+          ]);
         }
       }
     }
+
+    // Fallback to direct config save if entity save is not possible.
+    $config_factory = \Drupal::configFactory();
+    $config = $config_factory->getEditable($name);
+    $config->setData($data)->save();
   }
 
   /**
